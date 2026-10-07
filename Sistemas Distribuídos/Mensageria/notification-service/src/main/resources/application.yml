@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: notification-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:mensageria}
+    password: ${RABBITMQ_PASSWORD:mensageria_password}
+    virtual-host: ${RABBITMQ_VHOST:/mensageria}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false

@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: inventory-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:mensageria}
+    password: ${RABBITMQ_PASSWORD:mensageria_password}
+    virtual-host: ${RABBITMQ_VHOST:/mensageria}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false

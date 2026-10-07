@@ -1,0 +1,73 @@
+services:
+  rabbitmq:
+    build:
+      context: .
+      dockerfile: Dockerfile.rabbitmq
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_APP_USERNAME: ${RABBITMQ_APP_USERNAME:-mensageria_app}
+      RABBITMQ_APP_PASSWORD: ${RABBITMQ_APP_PASSWORD:-mensageria_app_password}
+      RABBITMQ_MANAGEMENT_USERNAME: ${RABBITMQ_MANAGEMENT_USERNAME:-mensageria_admin}
+      RABBITMQ_MANAGEMENT_PASSWORD: ${RABBITMQ_MANAGEMENT_PASSWORD:-mensageria_admin_password}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:-/mensageria}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  order-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.order
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_APP_USERNAME:-mensageria_app}
+      RABBITMQ_PASSWORD: ${RABBITMQ_APP_PASSWORD:-mensageria_app_password}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:-/mensageria}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.payment
+    environment: &rabbit-environment
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_APP_USERNAME:-mensageria_app}
+      RABBITMQ_PASSWORD: ${RABBITMQ_APP_PASSWORD:-mensageria_app_password}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:-/mensageria}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.inventory
+    environment: *rabbit-environment
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.notification
+    environment: *rabbit-environment
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  rabbitmq-data:

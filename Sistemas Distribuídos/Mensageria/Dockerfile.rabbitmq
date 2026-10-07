@@ -1,0 +1,6 @@
+FROM rabbitmq:3.13-management
+
+COPY rabbitmq/secure-entrypoint.sh /usr/local/bin/secure-entrypoint.sh
+RUN chmod +x /usr/local/bin/secure-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/secure-entrypoint.sh"]

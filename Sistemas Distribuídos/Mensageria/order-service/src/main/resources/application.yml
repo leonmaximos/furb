@@ -1,0 +1,14 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: order-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:mensageria}
+    password: ${RABBITMQ_PASSWORD:mensageria_password}
+    virtual-host: ${RABBITMQ_VHOST:/mensageria}
+    publisher-confirm-type: correlated
+    publisher-returns: true
