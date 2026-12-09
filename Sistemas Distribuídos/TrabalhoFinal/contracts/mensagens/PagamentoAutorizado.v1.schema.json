@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/PagamentoAutorizado.v1.schema.json",
+  "title": "PagamentoAutorizado (v1)",
+  "description": "Resposta. Produtor: pagamentos. Canal: recargas-entrada (SQS). Pré-autorização aprovada pelo gateway.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "PagamentoAutorizado"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "autorizacaoId",
+        "valor"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "autorizacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valor": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        }
+      }
+    }
+  }
+}

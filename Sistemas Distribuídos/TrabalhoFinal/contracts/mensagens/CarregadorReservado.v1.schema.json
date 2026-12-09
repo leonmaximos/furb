@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/CarregadorReservado.v1.schema.json",
+  "title": "CarregadorReservado (v1)",
+  "description": "Resposta. Produtor: estacoes. Canal: recargas-entrada (SQS). Reserva efetuada.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "CarregadorReservado"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "reservaId",
+        "estacaoId",
+        "carregadorId",
+        "codigoCarregador",
+        "potenciaAlocadaKw",
+        "precoKwh"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reservaId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "estacaoId": {
+          "type": "integer"
+        },
+        "carregadorId": {
+          "type": "integer"
+        },
+        "codigoCarregador": {
+          "type": "string",
+          "minLength": 1
+        },
+        "potenciaAlocadaKw": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        },
+        "precoKwh": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        }
+      }
+    }
+  }
+}

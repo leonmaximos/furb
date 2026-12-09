@@ -1,0 +1,19 @@
+# Build
+target/
+*.class
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# IDE / sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Logs
+*.log

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/LiberarReserva.v1.schema.json",
+  "title": "LiberarReserva (v1)",
+  "description": "Comando de compensação. Produtor: recargas. Canal: estacoes-entrada (SQS). Desfazer a reserva (devolver carregador e potência). Idempotente; se a reserva ainda não existir, grava uma lápide.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "LiberarReserva"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "motivo"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

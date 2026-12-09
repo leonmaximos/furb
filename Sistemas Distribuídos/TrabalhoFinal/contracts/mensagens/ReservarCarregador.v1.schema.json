@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/ReservarCarregador.v1.schema.json",
+  "title": "ReservarCarregador (v1)",
+  "description": "Comando. Produtor: recargas. Canal: estacoes-entrada (SQS). Reservar um carregador compatível e alocar potência na estação.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "ReservarCarregador"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "estacaoId",
+        "tipoConector",
+        "potenciaMaximaVeiculoKw",
+        "energiaSolicitadaKwh"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estacaoId": {
+          "type": "integer"
+        },
+        "tipoConector": {
+          "type": "string",
+          "enum": [
+            "CCS2",
+            "TIPO2",
+            "CHADEMO"
+          ]
+        },
+        "potenciaMaximaVeiculoKw": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        },
+        "energiaSolicitadaKwh": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        }
+      }
+    }
+  }
+}

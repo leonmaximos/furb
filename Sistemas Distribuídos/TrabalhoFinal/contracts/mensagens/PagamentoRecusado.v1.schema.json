@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/PagamentoRecusado.v1.schema.json",
+  "title": "PagamentoRecusado (v1)",
+  "description": "Resposta. Produtor: pagamentos. Canal: recargas-entrada (SQS). Recusa definitiva (gateway recusou ou ficou indisponível após as tentativas).",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "PagamentoRecusado"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "motivo"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

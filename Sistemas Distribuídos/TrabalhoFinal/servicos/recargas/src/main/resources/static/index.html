@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recarga EV — Gerenciamento de Recarga e Distribuição de Energia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <div>
+        <h1>⚡ Recarga EV</h1>
+        <p class="subtitulo">Gerenciamento inteligente de recarga e distribuição de energia para veículos elétricos</p>
+    </div>
+    <nav>
+        <button class="aba ativa" data-aba="operacao">Operação</button>
+        <button class="aba" data-aba="monitoramento">Monitoramento</button>
+    </nav>
+    <div id="conexao" class="conexao">conectando…</div>
+</header>
+
+<main>
+    <!-- ================================================================ ÁREA OPERACIONAL -->
+    <section id="operacao" class="painel ativo">
+        <div class="grade-2">
+            <div class="cartao">
+                <h2>Estações e carregadores</h2>
+                <div id="estacoes" class="estacoes"><p class="vazio">Carregando…</p></div>
+            </div>
+
+            <div class="coluna">
+                <div class="cartao">
+                    <h2>Solicitar recarga</h2>
+                    <form id="form-recarga">
+                        <label>Cliente <input name="clienteId" value="cliente-demo" required></label>
+                        <label>Estação <select name="estacaoId" id="sel-estacao"></select></label>
+                        <label>Conector
+                            <select name="tipoConector">
+                                <option value="CCS2">CCS2 (DC)</option>
+                                <option value="TIPO2">Tipo 2 (AC)</option>
+                                <option value="CHADEMO">CHAdeMO (DC)</option>
+                            </select>
+                        </label>
+                        <label>Potência máx. do veículo (kW) <input name="potenciaMaximaVeiculoKw" type="number" step="0.1" value="100" required></label>
+                        <label>Energia desejada (kWh) <input name="energiaSolicitadaKwh" type="number" step="0.1" value="30" required></label>
+                        <button type="submit" class="primario">Solicitar recarga</button>
+                    </form>
+                    <div id="resposta-solicitacao" class="resposta"></div>
+                </div>
+
+                <div class="cartao">
+                    <h2>Recarga selecionada</h2>
+                    <div id="detalhe"><p class="vazio">Selecione uma recarga na lista abaixo.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cartao">
+            <h2>Recargas recentes</h2>
+            <table class="tabela">
+                <thead><tr>
+                    <th>Operação</th><th>Estação</th><th>Status</th><th>Carregador</th><th>Potência</th>
+                    <th>Energia</th><th>Valor</th><th>Ações</th>
+                </tr></thead>
+                <tbody id="recargas"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ================================================================ ÁREA DE MONITORAMENTO -->
+    <section id="monitoramento" class="painel">
+        <div id="aviso-monitor" class="aviso oculto"></div>
+        <div class="cartao">
+            <h2>Serviços e dependências <small id="coletado-em"></small></h2>
+            <div id="servicos" class="chips"></div>
+        </div>
+
+        <div class="grade-3">
+            <div class="cartao">
+                <h2>Operações (Saga)</h2>
+                <div id="contadores" class="contadores"></div>
+            </div>
+            <div class="cartao">
+                <h2>Filas SQS e DLQs</h2>
+                <table class="tabela compacta">
+                    <thead><tr><th>Fila</th><th>Visíveis</th><th>Em processamento</th></tr></thead>
+                    <tbody id="filas"></tbody>
+                </table>
+            </div>
+            <div class="cartao">
+                <h2>Outbox e consumidores</h2>
+                <div id="outbox"></div>
+            </div>
+        </div>
+
+        <div class="grade-2">
+            <div class="cartao">
+                <h2>Energia e invariantes (banco de Estações)</h2>
+                <div id="invariantes"></div>
+            </div>
+            <div class="cartao">
+                <h2>Pagamentos</h2>
+                <div id="pagamentos"></div>
+            </div>
+        </div>
+
+        <div class="cartao">
+            <h2>Eventos recentes da Saga</h2>
+            <table class="tabela compacta">
+                <thead><tr><th>Hora</th><th>Operação (correlationId)</th><th>Tipo</th><th>Status</th><th>Descrição</th></tr></thead>
+                <tbody id="eventos"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

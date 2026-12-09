@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/envelope.schema.json",
+  "title": "Envelope comum a todas as mensagens",
+  "description": "Toda mensagem trocada pelos serviços (filas SQS e tópico SNS) usa este envelope.",
+  "type": "object",
+  "required": [
+    "messageId",
+    "correlationId",
+    "type",
+    "version",
+    "occurredAt",
+    "payload"
+  ],
+  "properties": {
+    "messageId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identificador único da mensagem. Base da deduplicação (R1). Preservado em reentregas e republicações."
+    },
+    "correlationId": {
+      "type": "string",
+      "description": "Id da operação de recarga que originou a mensagem; igual em todas as mensagens da mesma Saga."
+    },
+    "type": {
+      "type": "string",
+      "description": "Tipo da mensagem (nome do comando ou evento)."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Versão do contrato do payload. Atualmente 1."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instante (UTC, ISO-8601) em que a mensagem foi criada."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Conteúdo específico do tipo; ver mensagens/<type>.v1.schema.json."
+    }
+  },
+  "additionalProperties": false
+}

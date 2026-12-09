@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/ReservaRecusada.v1.schema.json",
+  "title": "ReservaRecusada (v1)",
+  "description": "Resposta. Produtor: estacoes. Canal: recargas-entrada (SQS). Rejeição definitiva de negócio (sem carregador compatível ou sem capacidade energética).",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "ReservaRecusada"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "motivo"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

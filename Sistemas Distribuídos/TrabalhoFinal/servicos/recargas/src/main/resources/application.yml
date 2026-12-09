@@ -1,0 +1,60 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: recargas
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+aws:
+  endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
+  regiao: ${AWS_REGION:us-east-1}
+
+app:
+  instancia: ${HOSTNAME:local}
+  db:
+    instance-id: ${DB_INSTANCE_ID:recargas-db}
+    nome: ${DB_NAME:recargas}
+    usuario: ${DB_USER:recargas}
+    senha: ${DB_PASSWORD:recargas123}
+  fila-entrada-url: ${FILA_RECARGAS_URL}
+  fila-estacoes-url: ${FILA_ESTACOES_URL}
+  fila-pagamentos-url: ${FILA_PAGAMENTOS_URL}
+  topico-eventos-arn: ${TOPICO_EVENTOS_ARN}
+  bucket-comprovantes: ${BUCKET_COMPROVANTES:comprovantes-recarga-ev}
+  consumidor-lote: ${CONSUMIDOR_LOTE:10}
+  outbox-intervalo-ms: ${OUTBOX_INTERVALO_MS:500}
+  # Prazos (timeouts) de cada etapa da Saga. Esgotado o prazo: EXPIRADA + compensação.
+  prazo-reserva-segundos: ${PRAZO_RESERVA_SEGUNDOS:120}
+  prazo-pagamento-segundos: ${PRAZO_PAGAMENTO_SEGUNDOS:30}
+  # 1 segundo real = FATOR segundos simulados de recarga (60 => 1 s real = 1 min de recarga).
+  fator-tempo-simulacao: ${FATOR_TEMPO_SIMULACAO:60}
+  estacoes-url: ${ESTACOES_URL:http://localhost:8081}
+  pagamentos-url: ${PAGAMENTOS_URL:http://localhost:8082}
+  gateway-url: ${GATEWAY_URL:http://localhost:8090}
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [${HOSTNAME:-local}] [corr=%X{correlationId:-}] [msg=%X{messageId:-}] %logger{0} - %msg%n"
+  level:
+    software.amazon.awssdk: WARN

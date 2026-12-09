@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/AutorizarPagamento.v1.schema.json",
+  "title": "AutorizarPagamento (v1)",
+  "description": "Comando. Produtor: recargas. Canal: pagamentos-entrada (SQS). Pré-autorizar o valor máximo da recarga no gateway externo.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "AutorizarPagamento"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "clienteId",
+        "valor"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clienteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valor": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        }
+      }
+    }
+  }
+}

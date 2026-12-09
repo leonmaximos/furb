@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/RecargaFinalizada.v1.schema.json",
+  "title": "RecargaFinalizada (v1)",
+  "description": "Evento (fan-out SNS). Produtor: recargas. Canal: tópico recargas-eventos -> estacoes-entrada e pagamentos-entrada. A sessão terminou. Estações devolve os recursos; Pagamentos captura o valor final.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "RecargaFinalizada"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "estacaoId",
+        "energiaEntregueKwh",
+        "valorTotal"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estacaoId": {
+          "type": "integer"
+        },
+        "carregadorId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "energiaEntregueKwh": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        },
+        "valorTotal": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        }
+      }
+    }
+  }
+}

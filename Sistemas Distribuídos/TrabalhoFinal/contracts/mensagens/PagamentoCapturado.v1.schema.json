@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://recarga-ev.local/contracts/mensagens/PagamentoCapturado.v1.schema.json",
+  "title": "PagamentoCapturado (v1)",
+  "description": "Resposta. Produtor: pagamentos. Canal: recargas-entrada (SQS). Valor final cobrado (nunca acima do pré-autorizado).",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "PagamentoCapturado"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operacaoId",
+        "autorizacaoId",
+        "valorCapturado"
+      ],
+      "properties": {
+        "operacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "autorizacaoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valorCapturado": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "Decimal (aceita número ou string numérica)"
+        }
+      }
+    }
+  }
+}

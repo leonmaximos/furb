@@ -1,0 +1,49 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: estacoes
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+aws:
+  endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
+  regiao: ${AWS_REGION:us-east-1}
+
+app:
+  instancia: ${HOSTNAME:local}
+  db:
+    instance-id: ${DB_INSTANCE_ID:estacoes-db}
+    nome: ${DB_NAME:estacoes}
+    usuario: ${DB_USER:estacoes}
+    senha: ${DB_PASSWORD:estacoes123}
+  fila-entrada-url: ${FILA_ESTACOES_URL}
+  fila-recargas-url: ${FILA_RECARGAS_URL}
+  # Quantas mensagens cada réplica pega por vez. 1 distribui melhor a carga entre réplicas.
+  consumidor-lote: ${CONSUMIDOR_LOTE:1}
+  outbox-intervalo-ms: ${OUTBOX_INTERVALO_MS:500}
+  potencia-minima-kw: ${POTENCIA_MINIMA_KW:3.7}
+  atraso-reserva-ms: ${ATRASO_RESERVA_MS:0}
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [${HOSTNAME:-local}] [corr=%X{correlationId:-}] [msg=%X{messageId:-}] %logger{0} - %msg%n"
+  level:
+    software.amazon.awssdk: WARN

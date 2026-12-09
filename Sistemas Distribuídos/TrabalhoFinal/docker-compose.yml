@@ -1,0 +1,132 @@
+# Sistema de Gerenciamento Inteligente de Recarga e Distribuição de Energia para VEs.
+# Um único `docker compose up -d --build` sobe o MiniStack (AWS emulada), provisiona
+# a infraestrutura e inicia os microsserviços.
+name: recarga-ev
+
+x-aws: &aws
+  AWS_ENDPOINT_URL: http://ministack:4566
+  AWS_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: test          # credenciais fictícias (MiniStack não valida)
+  AWS_SECRET_ACCESS_KEY: test
+
+x-filas: &filas
+  FILA_RECARGAS_URL: http://ministack:4566/000000000000/recargas-entrada
+  FILA_ESTACOES_URL: http://ministack:4566/000000000000/estacoes-entrada
+  FILA_PAGAMENTOS_URL: http://ministack:4566/000000000000/pagamentos-entrada
+  TOPICO_EVENTOS_ARN: arn:aws:sns:us-east-1:000000000000:recargas-eventos
+
+services:
+  ministack:
+    image: ministackorg/ministack:1.5.44
+    container_name: recarga-ev-ministack
+    ports: ["4566:4566"]
+    environment:
+      PERSIST_STATE: "1"        # filas, mensagens, tópicos e metadados sobrevivem a docker stop/start
+      S3_PERSIST: "1"
+      RDS_PERSIST: "1"          # dados do Postgres em volumes nomeados
+      DOCKER_NETWORK: recarga-ev-rede
+      LOG_LEVEL: INFO
+    volumes:
+      - ministack-estado:/tmp/ministack-state
+      - ministack-s3:/tmp/ministack-data/s3
+      - /var/run/docker.sock:/var/run/docker.sock   # RDS cria contêineres Postgres reais
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4566/_ministack/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [rede]
+
+  provisionador:
+    build: infra/provisionador
+    image: recarga-ev/provisionador:1.0
+    environment:
+      <<: *aws
+    depends_on:
+      ministack: { condition: service_healthy }
+    restart: "no"
+    networks: [rede]
+
+  recargas:
+    build: servicos/recargas
+    image: recarga-ev/recargas:1.0
+    container_name: recarga-ev-recargas
+    ports: ["8080:8080"]
+    environment:
+      <<: [*aws, *filas]
+      DB_INSTANCE_ID: recargas-db
+      DB_NAME: recargas
+      DB_USER: recargas
+      DB_PASSWORD: recargas123
+      BUCKET_COMPROVANTES: comprovantes-recarga-ev
+      # Timeouts das etapas da Saga (F7 usa latência do gateway > PRAZO_PAGAMENTO_SEGUNDOS)
+      PRAZO_RESERVA_SEGUNDOS: ${PRAZO_RESERVA_SEGUNDOS:-120}
+      PRAZO_PAGAMENTO_SEGUNDOS: ${PRAZO_PAGAMENTO_SEGUNDOS:-30}
+      FATOR_TEMPO_SIMULACAO: ${FATOR_TEMPO_SIMULACAO:-60}
+      ESTACOES_URL: http://estacoes:8080
+      PAGAMENTOS_URL: http://pagamentos:8000
+      GATEWAY_URL: http://gateway-pagamentos:8090
+    depends_on:
+      provisionador: { condition: service_completed_successfully }
+    restart: unless-stopped
+    networks: [rede]
+
+  estacoes:
+    build: servicos/estacoes
+    image: recarga-ev/estacoes:1.0
+    # Consumidores concorrentes (R4): várias réplicas lendo a mesma fila SQS.
+    deploy:
+      replicas: ${ESTACOES_REPLICAS:-2}
+    environment:
+      <<: [*aws, *filas]
+      DB_INSTANCE_ID: estacoes-db
+      DB_NAME: estacoes
+      DB_USER: estacoes
+      DB_PASSWORD: estacoes123
+      POTENCIA_MINIMA_KW: "3.7"
+      # Atraso artificial dentro da transação de reserva (usado só no cenário F2).
+      ATRASO_RESERVA_MS: ${ATRASO_RESERVA_MS:-0}
+    depends_on:
+      provisionador: { condition: service_completed_successfully }
+    restart: unless-stopped
+    networks: [rede]
+
+  pagamentos:
+    build: servicos/pagamentos
+    image: recarga-ev/pagamentos:1.0
+    container_name: recarga-ev-pagamentos
+    ports: ["8082:8000"]
+    environment:
+      <<: [*aws, *filas]
+      DB_INSTANCE_ID: pagamentos-db
+      DB_NAME: pagamentos
+      DB_USER: pagamentos
+      DB_PASSWORD: pagamentos123
+      GATEWAY_URL: http://gateway-pagamentos:8090
+      GATEWAY_TIMEOUT_SEGUNDOS: "60"
+      GATEWAY_MAX_TENTATIVAS: "3"
+    depends_on:
+      provisionador: { condition: service_completed_successfully }
+    restart: unless-stopped
+    networks: [rede]
+
+  # Dependência externa instável SIMULADA (não é microsserviço de negócio).
+  # Latência e taxa de falha configuráveis por variável de ambiente (R5).
+  gateway-pagamentos:
+    build: servicos/gateway-pagamentos
+    image: recarga-ev/gateway-pagamentos:1.0
+    container_name: recarga-ev-gateway
+    ports: ["8090:8090"]
+    environment:
+      GATEWAY_LATENCIA_MS: ${GATEWAY_LATENCIA_MS:-300}
+      GATEWAY_TAXA_FALHA: ${GATEWAY_TAXA_FALHA:-0.0}
+    restart: unless-stopped
+    networks: [rede]
+
+networks:
+  rede:
+    name: recarga-ev-rede
+
+volumes:
+  ministack-estado:
+  ministack-s3:
